@@ -26,6 +26,7 @@
 /electronics/stepper-motor/
 /electronics/stepper-motor/database/
 /electronics/wiring/
+/en/Project-Overview/Privacy-Policy/
 /filament/
 /filament/filament-guide/
 /guides/

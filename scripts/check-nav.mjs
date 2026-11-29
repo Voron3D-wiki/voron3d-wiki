@@ -38,6 +38,7 @@ const linked = new Set(allLinks().map((link) => link.href));
 const UNLISTED = new Set([
   '/',
   '/policies/',
+  '/en/Project-Overview/Privacy-Policy/',
 
   // Detail pages reached from a parent's prose rather than from the nav. That
   // is a reasonable shape for these — they are alternatives mentioned in a
