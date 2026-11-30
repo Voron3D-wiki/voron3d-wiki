@@ -13,10 +13,21 @@
 
   // Hosts we earn from. Keys are matched against the link hostname, with any
   // leading "www." stripped, either exactly or as a domain suffix.
+  //
+  // Must cover every host in AFFILIATE in src/lib/link-kind.mjs. When the two
+  // drifted, amzn.to / tidd.ly / awin1 / collabs.shop clicks were reported as
+  // outbound_reference and skipped the URL-decoration guard below.
+  //
+  // Redirector networks hide the real shop, so they map to the network name
+  // here; links rendered by <BuyOptions> carry data-vendor with the shop name,
+  // which takes precedence (see vendorOf).
   var AFFILIATE_VENDORS = {
     'aliexpress.com': 'aliexpress',
     'aliexpress.us': 'aliexpress',
-    // 'aliexpress.us': 'aliexpress',
+    'amzn.to': 'amazon',
+    'tidd.ly': 'tradedoubler',
+    'awin1.com': 'awin',
+    'collabs.shop': 'shopify_collabs',
     'west3d.com': 'west3d',
     'onetwo3d.co.uk': 'onetwo3d',
     'amazon.com': 'amazon',
@@ -55,9 +66,19 @@
     return null;
   }
 
+  // Prefer the shop name a component stamped on the link (BuyOptions knows
+  // "BIQU" behind a tidd.ly link; the hostname does not).
+  function vendorOf(link, url) {
+    var network = vendorFor(url);
+    if (!network) return null;
+    var stamped = link.getAttribute('data-vendor');
+    return stamped ? stamped.trim().toLowerCase().replace(/\s+/g, '_') : network;
+  }
+
   // Where on the page the link sits. This is the field that tells us whether
   // people buy after reading the guide or straight off a card.
   function placementOf(link) {
+    if (link.closest('.buy')) return 'buy_box';
     if (link.closest('.md-footer')) return 'site_footer';
     if (link.closest('table')) return 'comparison_table';
     if (link.closest('.grid')) return 'card';
@@ -95,7 +116,7 @@
     if (!url || !/^https?:$/.test(url.protocol)) return;
     if (url.hostname === window.location.hostname) return;
 
-    var vendor = vendorFor(url);
+    var vendor = vendorOf(link, url);
 
     if (vendor) {
       send('affiliate_click', {

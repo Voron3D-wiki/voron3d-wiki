@@ -241,10 +241,8 @@ Running list. Keep it current — add what you find, tick what you finish.
 
 ### Analytics — blocked on account access
 
-- [ ] **Register custom dimensions in GA4.** Admin → Custom definitions →
-      event-scoped, for `vendor`, `product`, `placement`, `page_section`,
-      `destination`. Until this is done the events arrive but their parameters are
-      invisible in reports. Silent failure.
+- [x] ~~**Register custom dimensions in GA4.**~~ Done — `vendor`, `product`,
+      `placement`, `page_section`, `destination` are registered (event-scoped).
 - [ ] **Verify affiliate clicks land clean** in the West3D / OneTwo3D / AliExpress
       dashboards, then compare against GA's `affiliate_click` count. The gap is
       the ad-blocker loss (expect 25–40% on this audience).
