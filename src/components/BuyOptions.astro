@@ -98,6 +98,7 @@ const anyAffiliate = resolved.some((o) => o.isAffiliate);
               href={option.href}
               target="_blank"
               rel={relFor(option.kind)}
+              data-vendor={option.isAffiliate ? option.name : undefined}
             >
               <span class="buy__vendor">{option.name}</span>
               {option.note && <span class="buy__note">{option.note}</span>}
