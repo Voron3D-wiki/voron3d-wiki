@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://voron3d.wiki/sitemap-index.xml
