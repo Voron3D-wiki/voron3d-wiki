@@ -1,26 +1,119 @@
 ---
 title: 'DoomCube'
-description: 'Overview of the DoomCube 3D printing community and the Voron-derived designs that came out of it'
+description: 'DoomCube: a community frame and enclosure mod for the Voron 2.4 and Trident, and the Discord where several V0 derivatives are developed'
 slug: 'printers/DoomCube'
 ---
 
-DoomCube is a community of designers and builders working on small CoreXY
-printers, most of them derived from the [Voron V0](/printers/v0/). It is the
-home of Zruncho's designs and the surrounding ecosystem of V0 mods.
+"DoomCube" refers to two related things, and a lot of confusion comes from
+mixing them up:
 
-These are not official Voron designs. They are community derivatives, and they
-assume you are comfortable sourcing parts yourself and reading a repo rather
-than a polished manual. If this is your first build, start with a
-[stock Voron](/printers/) instead.
+1. **The DoomCube mod.** A community redesign of the
+   [Voron 2.4](/printers/2.4/) frame and enclosure, with a later variant for the
+   [Trident](/printers/trident/). This is what most people mean when they say
+   they are "building a DoomCube".
+2. **The DoomCube Discord.** A community server where the mod is discussed,
+   and where several unrelated small-printer projects are also developed,
+   including [Tri-Zero](/printers/DoomCube/TriZero/) and
+   [Dueling Zero](/printers/DoomCube/duelingZero/). Those are
+   [Voron V0](/printers/v0/) derivatives. They are not DoomCube frames.
 
-## Designs
+None of this is an official Voron Design release. The mod repository describes
+itself as "designed by the Voron community, for the Voron community" and is
+marked as a work in progress.
+
+## Why the DoomCube mod exists
+
+A stock 2.4 builds its frame from 2020 extrusion and puts the Z drives and all
+of the electronics in the bottom bay. That layout has two problems that
+matter most on enclosed, high-temperature builds:
+
+- **Insulation.** Thin 2020 verticals leave little room to insulate the
+  enclosure. Chamber heat escapes through the panels and frame.
+- **Heat and the electronics.** Z motors and low-voltage boards sit below a
+  heated bed, in the warmest and least ventilated part of the printer.
+
+DoomCube changes the frame to fix both.
+
+## What it changes
+
+From the [DoomCube-2 repository](https://github.com/FrankenVoron/DoomCube-2):
+
+| Area | Stock 2.4 | DoomCube |
+|:-----|:----------|:---------|
+| Vertical extrusions | 2020 | 4× 4040 (HFSB5-4040), or rounded 404020 (HFSR5-404020) |
+| Enclosure | Panels on the frame | Room for insulation with an air gap |
+| Z drives | Bottom mounted | Top mounted, with new printed Z idlers |
+| Low-voltage electronics | Bottom bay | Top mounted |
+| High-voltage electronics | Bottom bay | Stays at the bottom |
+| X/Y endstops | Stock positions | Relocated with new printed parts |
+| X/Y cabling | Cable chains | Optional umbilical with cable glands. The Z chain stays for the A/B motors and Y endstop |
+| Door | Stock | 2020 door extrusions with hinges, listed in the BOM |
+
+The BOM lists Misumi part numbers in pre-drilled and DIY versions for three
+sizes: DOOM-250, DOOM-300 and DOOM-350. The names line up with the 2.4's
+250, 300 and 350 mm builds.
+
+### Trident variant (EZ-Bake)
+
+[Trident-EZBake](https://github.com/FrankenVoron/Trident-EZBake) brings the
+same idea to the Trident. Its README calls it "the Voron Trident based
+'Doomcube' printer". It uses:
+
+- two 4040 rear extrusions, the same length as the stock verticals
+- two 2040 front extrusions
+- an "EZ Bake" front door
+- room for double insulation around the perimeter
+
+Its own open-items list includes a door latch, trim pieces and moved front
+feet, so expect to finish some details yourself. The repo was last updated in
+2022.
+
+## Should you build one?
+
+The mod makes sense if:
+
+- You print high-temperature materials (ABS, ASA, PC, nylon) and chamber
+  temperature matters to you.
+- You are starting a new 2.4 or Trident, or are willing to replace the frame.
+  The 4040 verticals mean new extrusions, not a bolt-on upgrade.
+- You are comfortable working from a repository and CAD files. There is no
+  step-by-step manual like the official Voron guides.
+
+Skip it if:
+
+- This is your first Voron. Build a stock printer first. The official
+  documentation, sourcing guides and community support are all far better
+  for stock builds.
+- You mainly print PLA or PETG. Those do not need a hot chamber, so you get
+  little back from the extra cost and complexity.
+- You want a finished design. DoomCube-2 says it is "still being worked on"
+  and warns that the panel printed parts will change.
+
+## Versions
+
+| Repository | What it is | License |
+|:-----------|:-----------|:--------|
+| [FrankenVoron/DoomCube-2](https://github.com/FrankenVoron/DoomCube-2) | The current 2.4 version, with a combined CAD file, two optional gantry variants, DXFs and STLs | GPL-3.0 |
+| [natewalck/Doom-Cube](https://github.com/natewalck/Doom-Cube) | An earlier copy of the 2.4 mod, without the 404020, endstop and umbilical changes | GPL-3.0 |
+| [FrankenVoron/Trident-EZBake](https://github.com/FrankenVoron/Trident-EZBake) | The Trident variant | GPL-3.0 |
+
+For new builds, start with DoomCube-2.
+
+## Projects from the DoomCube Discord
+
+These V0 derivatives are developed on the same Discord. They share the
+community, not the frame design:
 
 | Design | Base | What it changes |
 |:-------|:-----|:----------------|
-| [Tri-Zero](/printers/DoomCube/TriZero/) | Voron V0 / V0.2 | Triple belted Z with automatic bed leveling; optional Plus50 for a 170 × 170 mm bed |
-| [Dueling Zero](/printers/DoomCube/duelingZero/) | Voron V0 / V0.2 | Two independent gantries in one V0 frame |
+| [Tri-Zero](/printers/DoomCube/TriZero/) | Voron V0 / V0.2 | Triple belted Z with automatic bed leveling. The optional Plus50 gives a 170 × 170 mm bed |
+| [Dueling Zero](/printers/DoomCube/duelingZero/) | Voron V0 / Tri-Zero | Two independent XY gantries, each with its own toolhead, in one frame |
+
+Both are by [Zruncho](https://github.com/zruncho3d).
 
 ## Links
 
-- [Zruncho's designs on GitHub](https://github.com/zruncho3d)
-- [Tri-Zero repository](https://github.com/zruncho3d/tri-zero)
+- [DoomCube-2 repository](https://github.com/FrankenVoron/DoomCube-2): BOM, CAD and STLs
+- [Trident-EZBake repository](https://github.com/FrankenVoron/Trident-EZBake)
+- [DoomCube Discord](https://discord.gg/doomcube)
+- [Voron 2.4](/printers/2.4/) and [Trident](/printers/trident/), the printers it modifies
