@@ -1,6 +1,6 @@
 ---
 title: 'Voron Trident'
-description: 'Comprehensive guide to the Voron Trident 3D printer'
+description: 'Voron Trident: how it works, how it compares to the V2.4, sizes, build notes, kits, parts and popular mods'
 slug: 'printers/trident'
 ---
 
@@ -9,50 +9,183 @@ import imgTrident from './trident.jpg';
 
 import AffiliateDisclosure from '~/components/AffiliateDisclosure.astro';
 
-Official Voron Design link: [https://vorondesign.com/trident](https://vorondesign.com/trident)
+Official Voron Design link: [https://vorondesign.com/voron_trident](https://vorondesign.com/voron_trident)
 
-Below is a generic image of what a Voron Trident can look like. Like all Voron 3D printers, the Trident can be highly customized to create whatever type of printer you would like.
+The Voron Trident is an enclosed CoreXY printer with a fixed gantry and a bed
+that moves up and down on three leadscrews. It is the successor to the
+[Voron V1.8](/printers/legacy/v1-8/) and sits beside the
+[V2.4](/printers/2.4/) in the current Voron lineup. Like every Voron, it is a
+design you build yourself, from a kit or from sourced parts, and it can be
+customized heavily.
 
 <Image src={imgTrident} alt="A Voron Trident" width={600} />
 
-## What is a Trident
+## How it works
 
-The Voron Trident is a hybrid design that combines the best features of the V1 and V2 models. It features a fixed gantry with a moving bed, utilizing three independent leadscrews for automatic bed leveling. This design provides exceptional precision and ease of use while maintaining the high-speed performance of the CoreXY motion system.
+- **XY motion.** A CoreXY gantry mounted at the top of the frame. Two
+  motors (A and B) drive the belts. The gantry never moves vertically.
+- **Z motion.** The bed rides on linear rails and is lifted by three
+  independent leadscrews, each driven by its own stepper motor. That is where
+  the name comes from.
+- **Leveling.** Because each Z corner has its own motor, Klipper's
+  `Z_TILT_ADJUST` can tilt the bed until it is parallel to the gantry. You do
+  not need to tram the bed by hand with screws. A bed mesh then handles
+  whatever flatness error is left.
+- **Firmware.** [Klipper](/software/klipper/), usually controlled through
+  Mainsail or Fluidd on a Raspberry Pi or similar host.
+
+## Sizes
+
+The official recommended sizes all have 250 mm of Z travel. Only the bed and
+frame width change:
+
+| Size | Build volume (X × Y × Z) |
+|:-----|:-------------------------|
+| 250 | 250 × 250 × 250 mm |
+| 300 | 300 × 300 × 250 mm |
+| 350 | 350 × 350 × 250 mm |
+
+The 300 is the most common choice and the one most kits are sold in. A larger
+bed takes longer to heat and needs more power, and a 350 enclosure takes
+longer to reach chamber temperature.
+
+## Trident vs V2.4
+
+Both printers use the same CoreXY idea, the same toolheads and mostly the same
+electronics. The difference is what moves in Z.
+
+| | Trident | V2.4 |
+|:--|:--------|:-----|
+| What moves in Z | The bed | The whole gantry (flying gantry) |
+| Z drive | 3 leadscrews, 3 motors | 4 belts, 4 motors |
+| Leveling | `Z_TILT_ADJUST` (bed tilts to match the gantry) | `QUAD_GANTRY_LEVEL` (gantry tilts to match the bed) |
+| Stepper motors (incl. extruder) | 6 | 7 |
+| Z height | 250 mm on every size | Grows with the frame size |
+| Cost and complexity | Lower | Higher |
+| Cable management | Simpler. The gantry wiring never moves vertically | The gantry wiring follows the gantry up and down |
+
+Pick the **Trident** if you want a simpler, cheaper build with fewer moving
+parts and 250 mm of Z is enough. Pick the **V2.4** if you want more Z height on
+the larger sizes, or a fully stationary bed.
+
+## Who should build one
+
+The Trident is a good first large Voron. The build is well documented, the
+parts are widely available, and many people have built one, so help is easy
+to find.
+
+It suits you if:
+
+- You want an enclosed printer for ABS, ASA and other high-temperature
+  materials, as well as PLA and PETG.
+- You want the speed and quality of a tuned Klipper CoreXY printer.
+- You are comfortable assembling something mechanical over several days and
+  doing basic wiring.
+
+Consider the [V0](/printers/v0/) first if you want a small, quick first build,
+or a commercial printer if you want something that works out of the box.
+
+## Toolhead and probe
+
+The current release ships with the [Stealthburner](/printhead/stealthburner/)
+toolhead and the Clockwork 2 extruder. Older builds used
+[Afterburner](/printhead/afterburner/), and the same printer can take
+community toolheads such as [DownDraft](/printhead/downdraft/). See
+[Hotends](/printhead/hotends/) and [Extruders](/printhead/extruders/) for
+options.
+
+For Z homing and bed meshing you need a probe. Common choices:
+
+- **Voron Tap.** The whole toolhead acts as a nozzle probe. Very accurate, and
+  it also handles Z offset.
+- **Eddy current probes** such as [Beacon](/bedleveling/beacon/),
+  [Cartographer](/bedleveling/cartographer/) and [BTT Eddy](/bedleveling/eddy/).
+  Fast scanning meshes.
+- **Inductive probe.** The original stock option. It works, but it is
+  sensitive to temperature and bed material.
+
+See [Bed leveling](/bedleveling/) for a comparison.
+
+## Electronics
+
+A typical build uses:
+
+- A main controller board with at least 6 stepper drivers, such as a BTT
+  Octopus. See [MCU boards](/electronics/mcu/).
+- A host computer running Klipper, such as a Raspberry Pi.
+- A 24 V [power supply](/electronics/power-supplies/) plus a mains-powered,
+  AC heated bed controlled by an SSR.
+- Optionally a [toolhead board](/printhead/toolhead-boards/), which replaces
+  most of the wiring to the toolhead with a single CAN bus or USB cable.
+
+Read the [safety](/electronics/safety/) page before wiring anything mains
+powered.
+
+## Build tips
+
+- **Square the frame.** Check the frame for square on a flat surface before
+  you add anything else. A twisted frame causes problems that leveling cannot
+  fix.
+- **Leadscrews.** Keep them clean and lightly lubricated, and make sure they
+  turn freely before you connect the motors. A binding leadscrew shows up as
+  Z banding.
+- **Z endstop and probe.** Set the Z endstop position and probe offsets
+  carefully, then run `Z_TILT_ADJUST` before every print, usually from your
+  print start macro.
+- **Belt tension.** Set both XY belts to the same tension. Uneven tension
+  causes skew and poor print quality.
+- **Tuning.** Once it runs, work through [Klipper config help](/software/klipper-config-help/),
+  [macros](/software/klipper-macros/) and input shaping with
+  [Shake&Tune](/software/shakeAndtune/).
 
 ## BOM
 
-<details>
-<summary>Official Voron Trident Bill of Materials</summary>
+The official Bill of Materials is generated by the configurator on the
+[Voron Design website](https://vorondesign.com/voron_trident), where you pick a
+size and options. The printed parts and CAD are in the
+[Voron-Trident repository](https://github.com/VoronDesign/Voron-Trident).
 
- {/* Include or link to the Trident BOM here when available */}
- Coming soon
-
-</details>
-## Hardware Specifically Designed for the Trident
-{/* List hardware, boards, or accessories unique to the Trident here */}
+## Hardware specifically designed for the Trident
 
 - [Chariot](/printhead/chariot/), VORON Design's X carriage for the Trident and V2 with native eddy current probe mounts. Fits Stealthburner, DownDraft, XOL and A4T.
+
+### AWD and CNC parts
+
+All-wheel-drive (AWD) kits add a second pair of A/B motors, for faster
+acceleration and stiffer XY motion. They need two extra stepper drivers.
 
 - [Funssor CNC Quad XY AWD kit](https://s.click.aliexpress.com/e/_oD6olYW)
 - [Creativity 3d CNC AWD kit for Trident or v2.4](https://s.click.aliexpress.com/e/_oD0Tqhk)
 - [Funssor CNC 4AWD mod kit for v2.4 and trident](https://s.click.aliexpress.com/e/_opuQneE)
 - [Funssor Ultra light X Carriage](https://s.click.aliexpress.com/e/_oCGfyiI)
 
-## Voron Trident Kits
-{/* List available kits and vendors for the Trident */}
+## Voron Trident kits
+
+A kit gives you every non-printed part in one order. Quality varies between
+vendors, so read recent build reports before you buy.
 
 - [Siboor CNC 4AWD June 2024 kit](https://s.click.aliexpress.com/e/_onVW5Gm)
 - [LDO trident kit sold by west3d](https://west3d.com/products/ldo-trident-kit/?dt_id=2902688%3Bap%3A1878203)
 
-## Printed Parts
-{/* List printed parts used in the Trident build process */}
+## Printed parts
+
+The official parts are meant to be printed in ABS or ASA, so they survive the
+heat of an enclosed chamber. If you do not have a printer that can print them,
+you can buy a set.
 
 - [Printed Parts kit](https://s.click.aliexpress.com/e/_oBi0i0S)
 
-## Modifications / Add-ons
-{/* List and describe popular mods, toolheads, and add-ons for the Trident */}
+## Modifications and add-ons
 
-- [EZbreak (doomcube for trident)](https://github.com/FrankenVoron/Trident-EZBake)
-- [Click-Clacky](https://github.com/tanaes/whopping_Voron_mods/tree/main/clickyclacky_door)
+- [EZ-Bake (DoomCube for Trident)](https://github.com/FrankenVoron/Trident-EZBake): a reworked frame with 4040 rear extrusions and room for insulation. See [DoomCube](/printers/DoomCube/).
+- [Click-Clacky](https://github.com/tanaes/whopping_Voron_mods/tree/main/clickyclacky_door): a door latch mod.
+- [MMUs](/MMUs/): multi-material units that work with the Trident.
+
+## Related resources
+
+- [Voron Design: Trident](https://vorondesign.com/voron_trident)
+- [Voron-Trident repository](https://github.com/VoronDesign/Voron-Trident)
+- [Voron Discord](https://discord.gg/voron)
+- [Voron subreddit](https://www.reddit.com/r/voroncorexy)
 
 <AffiliateDisclosure />
