@@ -47,11 +47,7 @@ jobs:
       - name: Verify no URL changed
         run: npm run check:urls
 
-  # Deployment is NOT done here. Cloudflare Pages is connected to this
-  # repository directly and builds it itself:
-  #   production branch: main
-  #   build command:     npm ci && npm run build
-  #   output directory:  dist
-  #   node version:      22 (set NODE_VERSION in the Pages environment)
-  # Pushes to main publish to production; other branches get preview
-  # deployments automatically.
+  # Deployment is NOT done here: see deploy.yml. main is published to the
+  # voron3d-wiki Cloudflare Pages project from Actions, and pull requests to
+  # the voron3d-wiki-dev Worker (dev.voron3d.wiki). Pages' own git-connected
+  # builds have been stuck at "queued" since 2026-11-10 and are not relied on.
