@@ -17,12 +17,15 @@
  *   <Expires until="2027-01-01">
  *     ...markdown or components...
  *   </Expires>
+ *
+ * `class` is passed to the wrapper, for styling one particular announcement.
  */
 interface Props {
   until: string;
+  class?: string;
 }
 
-const { until } = Astro.props;
+const { until, class: className } = Astro.props;
 const deadline = Date.parse(`${until}T00:00:00Z`);
 if (Number.isNaN(deadline)) {
   throw new Error(`<Expires until="${until}">: expected a YYYY-MM-DD date`);
@@ -32,7 +35,7 @@ const expired = Date.now() >= deadline;
 
 {!expired && (
   <>
-    <div class="expires" data-expires={deadline}>
+    <div class:list={['expires', className]} data-expires={deadline}>
       <slot />
     </div>
     <script is:inline define:vars={{ deadline }}>
