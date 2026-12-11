@@ -1,6 +1,6 @@
 ---
 title: 'Voron Trident'
-description: 'Comprehensive guide to the Voron Trident 3D printer'
+description: 'Guide to the Voron Trident: how it works, the R1 and R2 revisions, sizes, official files, kits, hardware and mods'
 slug: 'printers/trident'
 ---
 
@@ -9,7 +9,7 @@ import imgTrident from './trident.jpg';
 
 import AffiliateDisclosure from '~/components/AffiliateDisclosure.astro';
 
-Official Voron Design link: [https://vorondesign.com/trident](https://vorondesign.com/trident)
+Official Voron Design link: [https://vorondesign.com/voron_trident](https://vorondesign.com/voron_trident)
 
 Below is a generic image of what a Voron Trident can look like. Like all Voron 3D printers, the Trident can be highly customized to create whatever type of printer you would like.
 
@@ -17,42 +17,184 @@ Below is a generic image of what a Voron Trident can look like. Like all Voron 3
 
 ## What is a Trident
 
-The Voron Trident is a hybrid design that combines the best features of the V1 and V2 models. It features a fixed gantry with a moving bed, utilizing three independent leadscrews for automatic bed leveling. This design provides exceptional precision and ease of use while maintaining the high-speed performance of the CoreXY motion system.
+The Voron Trident is an enclosed CoreXY printer from Voron Design. The XY
+gantry is bolted to the frame and does not move up and down. Instead, the
+bed moves in Z, carried by **three independent lead screws**, each driven by
+its own stepper motor. That is where the name comes from.
+
+Because each Z motor can move on its own, Klipper can tilt the bed to match
+the gantry before every print with `Z_TILT_ADJUST`. You get automatic bed
+leveling without the moving "flying" gantry of the [V2.4](/printers/2.4/).
+
+The Trident borrows heavily from the V2.4. It uses the same XY layout with
+bottom-mounted linear rails, the same Z endstop switch assembly, and the
+[Stealthburner](/printhead/stealthburner/) toolhead. It is also the
+successor to the [V1.8](/printers/legacy/v1-8/), and a V1.8 frame can be
+upgraded to a Trident with minimal modifications.
+
+## At a glance
+
+| | |
+|:--|:--|
+| Motion | CoreXY, fixed gantry, bed moves in Z |
+| Z drive | 3 stepper motors with TR8 lead screws (front left, front right, rear center) |
+| Bed leveling | Automatic tilt with `Z_TILT_ADJUST` |
+| Z homing | V2.4 style nozzle endstop switch |
+| Build volumes | 250 × 250 × 250, 300 × 300 × 250 or 350 × 350 × 250 mm |
+| Linear rails | MGN9 on Z, MGN12 on X |
+| Toolhead | Stealthburner with Clockwork 2 extruder |
+| Bed heater | Mains (AC) powered, switched by an SSR |
+| Firmware | Klipper |
+| Current revision | R2 (June 2026) |
+
+Every size has 250 mm of Z travel. Some vendors sell a "Trident Cube" with a
+taller frame and a 300 × 300 × 300 mm build volume. That is a kit option, not
+an official size.
+
+## Trident or V2.4?
+
+Both are enclosed CoreXY printers with the same kind of toolhead and similar
+speed in X and Y. They differ in how Z works.
+
+| | Trident | V2.4 |
+|:--|:--|:--|
+| What moves in Z | The bed | The whole XY gantry |
+| Z motors | 3, on lead screws | 4, on belts |
+| Leveling | `Z_TILT_ADJUST` | Quad gantry leveling (`QUAD_GANTRY_LEVEL`) |
+| Build difficulty | Simpler, fewer parts | More complex |
+| Cost | Lower | Higher |
+| Z speed | Slower (the official config caps Z at 15 mm/s) | Faster |
+
+For most people the Trident is the easier of the two to build and keep in
+tune, and print quality is similar. The V2.4 is the choice if you want more than
+250 mm of Z height on a stock build.
+
+## Revisions
+
+Trident parts are revised in place, so check which revision a guide, kit or
+mod was made for.
+
+### Original release
+
+The first full release brought in the three-stepper Z system on MGN9H rails
+with GE5C spherical bearings at each joint, 250 mm of Z travel, support for
+350 mm beds, and the V1.8 frame upgrade path.
+
+### R1
+
+- Front idlers with the tensioning screws in line with the idler pulleys
+- New bed mount parts (`z_bed_*.stl`) for 3 mm more Z travel
+- Wago connector mounts for mains and bed wiring
+- Fixes for the Spider v2.2 board mount hitting the fuse, and for a heat set
+  insert location on the front skirt
+
+### R2 (June 2026)
+
+R2 is a mechanical update, not a new printer. The main changes:
+
+- **New A/B drive units ("BAdrives")**. The belt path is 53 mm shorter, the
+  main plates are 6 mm thick instead of 5 mm, and motors with longer shafts
+  are supported in double shear.
+- **Shorter XY joints**, by 5 mm.
+- **New front idlers** based on the community "beefy front idlers", with
+  single-screw tensioning and 3 mm more Y travel.
+- **Z motor mounts** now bolt to the inside of the frame. The motors sit
+  16 mm lower, which gives the toolhead more clearance.
+- **Z carriages** have a relocated GE5C pivot, and the rear MGN9 rail moves
+  to the left side of its extrusion.
+- A side spool mount, an updated PTFE holder, and an updated assembly manual.
+
+The configurator on the Voron Design site lists the parts you need to upgrade
+from R1 to R2. LDO also sells an R2 upgrade kit for its own Trident kits.
+Builders upgrading from R1 should check the new belt routing carefully, as it
+is easy to get wrong.
+
+## Official resources
+
+- [Voron Trident on GitHub](https://github.com/VoronDesign/Voron-Trident):
+  STLs, CAD, DXF drawings and release notes
+- [Assembly manual (PDF)](https://github.com/VoronDesign/Voron-Trident/blob/main/Manual/Assembly_Manual_Trident.pdf)
+- [Klipper configs](https://github.com/VoronDesign/Voron-Trident/tree/main/Firmware)
+  for the BTT Octopus and Octopus Pro, Manta M8P, Kraken, SKR 1.3 and SKR 1.4
+- [Stealthburner toolhead](https://github.com/VoronDesign/Voron-Stealthburner),
+  which is kept in its own repository
+- [Voron Design docs](https://docs.vorondesign.com/) for print settings,
+  sourcing and the serial request process
 
 ## BOM
 
-<details>
-<summary>Official Voron Trident Bill of Materials</summary>
+The official bill of materials lives in the
+[configurator on the Voron Design site](https://vorondesign.com/voron_trident).
+Pick your size and options there to get a parts list for your build, or the
+list of parts that changed between revisions.
 
- {/* Include or link to the Trident BOM here when available */}
- Coming soon
+Most of the motion parts are shared with the V2.4. The main differences are
+the three lead screw Z motors, the MGN9 Z rails, the GE5C bearings and the
+shorter frame. If you have a V2.4 BOM handy, the
+[V2.4 300 mm BOM](/printers/2.4/BOM-300/) gives an idea of the fasteners and
+electronics involved.
 
-</details>
-## Hardware Specifically Designed for the Trident
-{/* List hardware, boards, or accessories unique to the Trident here */}
+## Hardware made for the Trident
 
-- [Chariot](/printhead/chariot/), VORON Design's X carriage for the Trident and V2 with native eddy current probe mounts. Fits Stealthburner, DownDraft, XOL and A4T.
+### X carriage
+
+- [Chariot](/printhead/chariot/), Voron Design's X carriage for the Trident
+  and V2.4, with native mounts for eddy current probes (Beacon/Cartographer
+  format, BTT Eddy), Klicky and PINDA. It fits Stealthburner, DownDraft, XOL
+  and A4T.
+- [Funssor ultra light X carriage](https://s.click.aliexpress.com/e/_oCGfyiI),
+  a CNC metal carriage that saves weight on the X axis.
+
+### AWD kits
+
+All-wheel drive adds a second pair of A/B motors for faster acceleration.
+These kits fit both the Trident and the V2.4. Check whether a kit was made
+for R1 or R2 drive units before ordering.
 
 - [Funssor CNC Quad XY AWD kit](https://s.click.aliexpress.com/e/_oD6olYW)
-- [Creativity 3d CNC AWD kit for Trident or v2.4](https://s.click.aliexpress.com/e/_oD0Tqhk)
-- [Funssor CNC 4AWD mod kit for v2.4 and trident](https://s.click.aliexpress.com/e/_opuQneE)
-- [Funssor Ultra light X Carriage](https://s.click.aliexpress.com/e/_oCGfyiI)
+- [Funssor CNC 4AWD mod kit for V2.4 and Trident](https://s.click.aliexpress.com/e/_opuQneE)
+- [Creativity 3D CNC AWD kit for Trident or V2.4](https://s.click.aliexpress.com/e/_oD0Tqhk)
 
-## Voron Trident Kits
-{/* List available kits and vendors for the Trident */}
+### Bed leveling
 
-- [Siboor CNC 4AWD June 2024 kit](https://s.click.aliexpress.com/e/_onVW5Gm)
-- [LDO trident kit sold by west3d](https://west3d.com/products/ldo-trident-kit/?dt_id=2902688%3Bap%3A1878203)
+The stock build uses an inductive probe for `Z_TILT_ADJUST` and a nozzle
+switch for Z height. Many builders now replace both with an eddy current
+probe or Voron Tap. See [Bed Leveling](/bedleveling/) to compare options.
 
-## Printed Parts
-{/* List printed parts used in the Trident build process */}
+## Voron Trident kits
 
-- [Printed Parts kit](https://s.click.aliexpress.com/e/_oBi0i0S)
+Kits include everything except the printed parts, though what "everything"
+means varies. Check which revision a kit ships before you buy.
 
-## Modifications / Add-ons
-{/* List and describe popular mods, toolheads, and add-ons for the Trident */}
+| Name | Notes | Purchase Link |
+|:-----|:------|:--------------|
+| LDO Trident kit (Rev D) | LDO's current kit revision. Widely seen as the most complete and best quality kit. 250, 300, 350 and 300 mm cube versions | [Buy](https://west3d.com/products/ldo-trident-kit/?dt_id=2902688%3Bap%3A1878203) |
+| Siboor CNC 4AWD kit | Lower cost kit with CNC parts and AWD included | [Buy](https://s.click.aliexpress.com/e/_onVW5Gm) |
 
-- [EZbreak (doomcube for trident)](https://github.com/FrankenVoron/Trident-EZBake)
-- [Click-Clacky](https://github.com/tanaes/whopping_Voron_mods/tree/main/clickyclacky_door)
+## Printed parts
+
+Print the parts in ABS or ASA, as the Voron Design docs recommend, because the
+enclosure gets hot. Follow the print settings in the Voron docs, and take
+the parts list from the STLs in the GitHub repository for your revision.
+Files marked with an `[a]` are accent colour parts.
+
+If you do not have a printer to make them yourself:
+
+- [Printed parts kit](https://s.click.aliexpress.com/e/_oBi0i0S)
+
+## Modifications and add-ons
+
+| Name | Description |
+|:-----|:------------|
+| [Trident EZ-Bake](https://github.com/FrankenVoron/Trident-EZBake) | The Trident version of the [DoomCube](/printers/DoomCube/) frame mod. Thicker extrusions and room for insulation, for high temperature printing |
+| [Click-Clacky](https://github.com/tanaes/whopping_Voron_mods/tree/main/clickyclacky_door) | Door mod that swaps the stock panel-only door for a door framed in 2020 aluminum extrusion with a panel set into it |
+| Trident Cube frame | Taller frame for 300 mm of Z on a 300 mm build. LDO sells a frame kit to convert an existing LDO Trident |
+
+## Related resources
+
+- [Voron Design GitHub](https://github.com/VoronDesign)
+- [Voron Discord](https://discord.gg/voron)
+- [Voron forum](https://forum.vorondesign.com/)
+- [Voron subreddit](https://www.reddit.com/r/voroncorexy)
 
 <AffiliateDisclosure />

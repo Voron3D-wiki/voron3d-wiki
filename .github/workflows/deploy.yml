@@ -1,0 +1,123 @@
+name: Deploy
+
+# Production: every push to main is built and published to the voron3d-wiki
+# Cloudflare Pages project (voron3d.wiki, www.voron3d.wiki).
+#
+#   Pages' own git-connected builds stopped running on 2026-11-10: every build
+#   after that sat at "queued" and never started, so production silently served
+#   the 2026-10-28 build for a month. Deploying from here makes a stuck
+#   Cloudflare build queue impossible to miss: a failed deploy fails this job.
+#
+# Dev: every push to a pull request is built with SITE_ENV=preview and
+# published to the voron3d-wiki-dev Worker (dev.voron3d.wiki). The most recent
+# push wins, so with several PRs open dev shows whichever was pushed last; the
+# job summary on each run says which.
+#
+# Needs the repository secret CLOUDFLARE_API_TOKEN (permissions: Account >
+# Cloudflare Pages > Edit, Account > Workers Scripts > Edit, Zone > Workers
+# Routes > Edit for voron3d.wiki). Pull requests from forks get no secrets and
+# are skipped.
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    types: [opened, synchronize, reopened]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CLOUDFLARE_ACCOUNT_ID: eb8cc8ddd4dd5fc9ccd2cdaf2d5c52de
+
+jobs:
+  production:
+    name: Deploy production (Pages)
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # src/lib/git-dates.mjs dates each page from git history.
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - run: npm ci
+
+      - name: Build (production)
+        run: npm run build
+        env:
+          SITE_ENV: production
+
+      # Refuse to publish a build that would deindex the live site.
+      - name: Check robots.txt allows indexing
+        run: |
+          grep -q '^Allow: /' dist/robots.txt
+          ! grep -q 'noindex' dist/index.html
+
+      - name: Publish to Cloudflare Pages
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: >
+          npx --yes wrangler@4 pages deploy dist
+          --project-name voron3d-wiki
+          --branch main
+          --commit-hash "${{ github.sha }}"
+          --commit-message "main ${{ github.sha }} via GitHub Actions"
+
+  dev:
+    name: Deploy PR to dev.voron3d.wiki
+    if: >
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    concurrency:
+      # One dev site: a newer push replaces any deploy still in progress.
+      group: deploy-dev
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - run: npm ci
+
+      - name: Build (preview)
+        run: npm run build
+        env:
+          SITE_ENV: preview
+
+      # Never put an indexable build on the dev hostname.
+      - name: Check robots.txt blocks indexing
+        run: |
+          grep -q '^Disallow: /' dist/robots.txt
+          grep -q 'noindex' dist/index.html
+
+      - name: Publish to the dev Worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: npx --yes wrangler@4 deploy --config wrangler.dev.jsonc
+
+      - name: Summary
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          echo "dev.voron3d.wiki now serves PR #${PR_NUMBER} (${HEAD_REF} @ ${HEAD_SHA::7})." >> "$GITHUB_STEP_SUMMARY"
+          echo "https://dev.voron3d.wiki/" >> "$GITHUB_STEP_SUMMARY"

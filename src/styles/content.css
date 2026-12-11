@@ -23,6 +23,17 @@
   margin-block-start: var(--space-5);
 }
 
+/* Homepage "Just Released": intro text indented, with space before the cards.
+   <Expires> wraps the section in a div, so `.prose > * + *` above doesn't
+   reach inside it. */
+.prose > .just-released > .card-grid {
+  margin-block-start: var(--space-5);
+}
+
+.prose > .just-released > p {
+  margin-inline-start: var(--space-5);
+}
+
 .prose p {
   /* Prose lines stop at the measure even when the column is wider, which is
      what keeps long pages readable on a big monitor. Tables, images and code
