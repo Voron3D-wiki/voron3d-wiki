@@ -23,6 +23,33 @@
   margin-block-start: var(--space-5);
 }
 
+/* <Expires> wraps its content in a div, which puts it one level below .prose
+   and outside the rule above: without these, an announcement's heading, text
+   and cards sit flush against each other. Give its children the same rhythm,
+   and the wrapper the space an H2 section gets. */
+.prose > .expires > * + * {
+  margin-block-start: var(--space-5);
+}
+
+.prose > .expires > h2 {
+  font-size: var(--text-2xl);
+}
+
+.prose > .expires:has(> h2:first-child) {
+  margin-block-start: var(--space-8);
+}
+
+/* Homepage "Just Released": body indented under its heading, and set apart
+   from the permanent sections that follow. */
+.prose > .just-released > :not(h2) {
+  margin-inline-start: var(--space-5);
+}
+
+.prose > .just-released {
+  /* Padding, not margin: a margin would collapse into the next H2's. */
+  padding-block-end: var(--space-6);
+}
+
 .prose p {
   /* Prose lines stop at the measure even when the column is wider, which is
      what keeps long pages readable on a big monitor. Tables, images and code
