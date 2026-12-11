@@ -1,0 +1,21 @@
+// dev.voron3d.wiki: an assets-only Worker that serves the most recently pushed
+// pull request. Deployed by .github/workflows/deploy.yml; see LAUNCH.md.
+//
+// Named wrangler.dev.jsonc, not wrangler.jsonc, on purpose: Cloudflare Pages
+// (production) reads a root wrangler.jsonc on its own builds and would pick
+// this up as its config.
+//
+// Build with SITE_ENV=preview before deploying so robots.txt says Disallow and
+// every page carries noindex.
+{
+  "name": "voron3d-wiki-dev",
+  "account_id": "eb8cc8ddd4dd5fc9ccd2cdaf2d5c52de",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  },
+  "workers_dev": true,
+  "routes": [{ "pattern": "dev.voron3d.wiki", "custom_domain": true }]
+}
