@@ -23,10 +23,11 @@
   margin-block-start: var(--space-5);
 }
 
-/* Homepage "Just Released": set apart from the permanent sections that
-   follow. Padding, not margin: a margin would collapse into the next H2's. */
-.prose > .just-released {
-  padding-block-end: var(--space-6);
+/* Homepage "Just Released": space between the intro text and the cards.
+   <Expires> wraps the section in a div, so `.prose > * + *` above doesn't
+   reach inside it. */
+.prose > .just-released > .card-grid {
+  margin-block-start: var(--space-5);
 }
 
 .prose p {
