@@ -23,11 +23,15 @@
   margin-block-start: var(--space-5);
 }
 
-/* Homepage "Just Released": space between the intro text and the cards.
+/* Homepage "Just Released": intro text indented, with space before the cards.
    <Expires> wraps the section in a div, so `.prose > * + *` above doesn't
    reach inside it. */
 .prose > .just-released > .card-grid {
   margin-block-start: var(--space-5);
+}
+
+.prose > .just-released > p {
+  margin-inline-start: var(--space-5);
 }
 
 .prose p {
